@@ -34,21 +34,39 @@ bool MaxHeap::contains(int value) const {
 }
 
 void MaxHeap::push(int value) {
-    (void)value;
-    throw std::logic_error("Student implementation required: push");
+    data_.push_back(value);
+    heapifyUp(data_.size() - 1);
 }
 
 int MaxHeap::pop() {
-    throw std::logic_error("Student implementation required: pop");
+    if (empty()) {
+        throw std::logic_error("Heap is empty");
+    }
+    const int maxValue = data_.front();
+    data_.front() = data_.back();
+    data_.pop_back();
+    if (!empty()) {
+        heapifyDown(0);
+    }
+    return maxValue;
 }
 
 void MaxHeap::buildHeap(const std::vector<int>& values) {
-    (void)values;
-    throw std::logic_error("Student implementation required: buildHeap");
+    data_ = values;
+    for (std::size_t i = data_.size() / 2; i > 0; --i) {
+        heapifyDown(i - 1);
+    }
 }
 
 std::vector<int> MaxHeap::heapSort() {
-    throw std::logic_error("Student implementation required: heapSort");
+    const std::vector<int> originalData = data_;
+    std::vector<int> sorted(data_.size());
+    for (std::size_t i = 0; i < sorted.size(); ++i
+) {
+        sorted[sorted.size() - 1 - i] = pop();
+    }
+    data_ = originalData; // Restore the original heap
+    return sorted;
 }
 
 std::vector<int> MaxHeap::toVector() const {
@@ -71,13 +89,35 @@ std::size_t MaxHeap::rightChildIndex(std::size_t index) {
 }
 
 void MaxHeap::heapifyUp(std::size_t index) {
-    (void)index;
-    throw std::logic_error("Student implementation required: heapifyUp");
+    while (index > 0) {
+        const std::size_t parent = parentIndex(index);
+        if (data_[parent] >= data_[index]) {
+            return;
+        }
+        swap(data_[parent], data_[index]);
+        index = parent;
+    }
 }
 
 void MaxHeap::heapifyDown(std::size_t index) {
-    (void)index;
-    throw std::logic_error("Student implementation required: heapifyDown");
+    const std::size_t size = data_.size();
+    while (true) {
+        const std::size_t left = leftChildIndex(index);
+        const std::size_t right = rightChildIndex(index);
+        std::size_t largest = index;
+
+        if (left < size && data_[left] > data_[largest]) {
+            largest = left;
+        }
+        if (right < size && data_[right] > data_[largest]) {
+            largest = right;
+        }
+        if (largest == index) {
+            return;
+        }
+        swap(data_[index], data_[largest]);
+        index = largest;
+    }
 }
 
 void MaxHeap::swap(int& a, int& b) {
